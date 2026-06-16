@@ -155,7 +155,8 @@ struct DashboardView: View {
 
     private func trendSection(summary: DailySummary) -> some View {
         VStack(spacing: 12) {
-            if hasDayRecords || isViewingToday {
+            if hasDayRecords {
+                // 선택한 날에 실제 기록이 있을 때 — 그 날의 실제 트렌드
                 TrendBadge(trend: summary.trend)
                 Text(trendDescription(for: summary))
                     .font(.subheadline)
@@ -163,11 +164,28 @@ struct DashboardView: View {
                     .multilineTextAlignment(.center)
 
                 let weeklyChange = CalorieCalculator.estimatedWeeklyWeightChange(netBalancePerDay: summary.netBalance)
-                if hasDayRecords && abs(weeklyChange) > 0.01 {
+                if abs(weeklyChange) > 0.01 {
                     Text("이 속도면 주당 약 \(String(format: "%+.2f", weeklyChange))kg")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+            } else if isViewingToday, let basis = projectionBasis, basis.referenceDate != nil {
+                // 오늘 기록은 없지만 최근 기록이 있어 그 패턴으로 추정
+                TrendBadge(trend: basis.summary.trend)
+                Text(basis.trendDescription)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                Text(basis.basisCaption)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else if isViewingToday {
+                // 오늘도 최근에도 기록이 없음 — 중립(유지)으로 안내
+                TrendBadge(trend: .maintaining)
+                Text("아직 기록이 없어요. 식사·운동을 기록하면 증량/감량을 예측해드려요.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
             } else {
                 Text("기록 없음")
                     .font(.headline)
@@ -176,12 +194,6 @@ struct DashboardView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-            }
-
-            if isViewingToday, let basis = projectionBasis, !basis.usesTodayRecords {
-                Text(basis.basisCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity)

@@ -64,7 +64,29 @@ final class AppleSignInService: ObservableObject {
         UserDefaults.standard.removeObject(forKey: Self.appleDisplayNameKey)
     }
 
+#if DEBUG
+    /// 개발/시뮬레이터 테스트용 임시 로그인.
+    /// Apple Developer 서명·Sign in with Apple 권한이 준비되기 전까지 앱 내부를 둘러보기 위한 우회입니다.
+    /// DEBUG 빌드에서만 컴파일되며, 실제 출시(Release) 빌드에는 포함되지 않습니다.
+    func signInForDevelopment() {
+        let devUserID = "dev.local.user"
+        userIdentifier = devUserID
+        displayName = "개발 테스터"
+        isSignedIn = true
+        lastError = nil
+        UserDefaults.standard.set(devUserID, forKey: Self.appleUserIDKey)
+        UserDefaults.standard.set(displayName, forKey: Self.appleDisplayNameKey)
+    }
+#endif
+
     private func validateCredential(userID: String) async {
+#if DEBUG
+        // 개발용 임시 로그인은 Apple 서버에 존재하지 않으므로 검증을 건너뜁니다.
+        if userID == "dev.local.user" {
+            isSignedIn = true
+            return
+        }
+#endif
         let provider = ASAuthorizationAppleIDProvider()
         let state: ASAuthorizationAppleIDProvider.CredentialState = await withCheckedContinuation { continuation in
             provider.getCredentialState(forUserID: userID) { state, _ in

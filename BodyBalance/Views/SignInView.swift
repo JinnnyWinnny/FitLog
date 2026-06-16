@@ -47,6 +47,19 @@ struct SignInView: View {
                 .frame(height: 50)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
 
+#if DEBUG
+                Button {
+                    appleSignIn.signInForDevelopment()
+                } label: {
+                    Label("개발용 임시 로그인 (DEBUG)", systemImage: "hammer.fill")
+                        .font(.subheadline.bold())
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 44)
+                }
+                .buttonStyle(.bordered)
+                .tint(.orange)
+#endif
+
                 if let error = appleSignIn.lastError {
                     Text(error)
                         .font(.caption)

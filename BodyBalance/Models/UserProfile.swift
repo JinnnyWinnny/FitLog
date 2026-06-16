@@ -6,6 +6,7 @@ final class UserProfile {
     var name: String
     var weightKg: Double
     var heightCm: Double
+    var age: Int = 30
     var genderRaw: String
     var targetWeightKg: Double
     var activityLevelRaw: String
@@ -25,6 +26,7 @@ final class UserProfile {
         name: String = "",
         weightKg: Double,
         heightCm: Double,
+        age: Int = 30,
         gender: Gender,
         targetWeightKg: Double,
         activityLevel: ActivityLevel = .moderate
@@ -32,6 +34,7 @@ final class UserProfile {
         self.name = name
         self.weightKg = weightKg
         self.heightCm = heightCm
+        self.age = age
         self.genderRaw = gender.rawValue
         self.targetWeightKg = targetWeightKg
         self.activityLevelRaw = activityLevel.rawValue
@@ -39,7 +42,7 @@ final class UserProfile {
     }
 
     var bmr: Double {
-        CalorieCalculator.bmr(weightKg: weightKg, heightCm: heightCm, gender: gender, age: 30)
+        CalorieCalculator.bmr(weightKg: weightKg, heightCm: heightCm, gender: gender, age: age)
     }
 
     var tdee: Double {

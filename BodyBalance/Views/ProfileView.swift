@@ -62,6 +62,7 @@ struct ProfileView: View {
 
                     Section("내 정보") {
                         LabeledContent("이름", value: profile.name.isEmpty ? "미설정" : profile.name)
+                        LabeledContent("나이", value: "\(profile.age)세")
                         LabeledContent("성별", value: profile.gender.rawValue)
                         LabeledContent("키", value: "\(String(format: "%.1f", profile.heightCm)) cm")
                         LabeledContent("목표 몸무게", value: "\(String(format: "%.1f", profile.targetWeightKg)) kg")
@@ -110,6 +111,13 @@ struct EditProfileView: View {
             Form {
                 Section("기본 정보") {
                     TextField("이름", text: $profile.name)
+                    HStack {
+                        Text("나이 (만)")
+                        Spacer()
+                        TextField("30", value: $profile.age, format: .number)
+                            .keyboardType(.numberPad)
+                            .multilineTextAlignment(.trailing)
+                    }
                     Picker("성별", selection: $profile.gender) {
                         ForEach(Gender.allCases) { g in
                             Text(g.rawValue).tag(g)

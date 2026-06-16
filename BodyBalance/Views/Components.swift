@@ -87,10 +87,16 @@ struct DayPickerHeader: View {
             }
             .buttonStyle(.borderless)
 
-            DatePicker("", selection: $selectedDate, in: ...Date(), displayedComponents: .date)
-                .labelsHidden()
-                .datePickerStyle(.compact)
-                .frame(maxWidth: .infinity)
+            VStack(spacing: 2) {
+                DatePicker("", selection: $selectedDate, in: ...Date(), displayedComponents: .date)
+                    .labelsHidden()
+                    .datePickerStyle(.compact)
+                    .environment(\.locale, Locale(identifier: "ko_KR"))
+                Text(selectedDate.weekdayLabel)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity)
 
             Button {
                 if canGoForward,
@@ -115,7 +121,25 @@ extension Date {
         if Calendar.current.isDateInYesterday(self) {
             return "어제"
         }
-        return formatted(date: .abbreviated, time: .omitted)
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "ko_KR")
+        formatter.dateFormat = "M월 d일 (E)"
+        return formatter.string(from: self)
+    }
+
+    /// 날짜 선택기 아래에 보여줄 요일 라벨 (예: "오늘 · 일요일", "월요일")
+    var weekdayLabel: String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "ko_KR")
+        formatter.dateFormat = "EEEE"
+        let weekday = formatter.string(from: self)
+        if Calendar.current.isDateInToday(self) {
+            return "오늘 · \(weekday)"
+        }
+        if Calendar.current.isDateInYesterday(self) {
+            return "어제 · \(weekday)"
+        }
+        return weekday
     }
 }
 

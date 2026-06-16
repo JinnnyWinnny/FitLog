@@ -8,14 +8,15 @@ struct OnboardingView: View {
     @State private var name = ""
     @State private var weight = ""
     @State private var height = ""
+    @State private var age = ""
     @State private var targetWeight = ""
     @State private var gender: Gender = .female
     @State private var activityLevel: ActivityLevel = .moderate
     @State private var currentStep = 0
 
     private var isStep1Valid: Bool {
-        guard let w = Double(weight), let h = Double(height) else { return false }
-        return w > 0 && h > 0
+        guard let w = Double(weight), let h = Double(height), let a = Int(age) else { return false }
+        return w > 0 && h > 0 && a > 0 && a < 120
     }
 
     private var isStep2Valid: Bool {
@@ -89,6 +90,15 @@ struct OnboardingView: View {
                                 .keyboardType(.decimalPad)
                                 .textFieldStyle(.roundedBorder)
                         }
+                    }
+
+                    VStack(alignment: .leading) {
+                        Text("나이 (만)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        TextField("30", text: $age)
+                            .keyboardType(.numberPad)
+                            .textFieldStyle(.roundedBorder)
                     }
                 }
 
@@ -182,8 +192,8 @@ struct OnboardingView: View {
                     }
                 }
 
-                if let w = Double(weight), let h = Double(height) {
-                    let bmr = CalorieCalculator.bmr(weightKg: w, heightCm: h, gender: gender, age: 30)
+                if let w = Double(weight), let h = Double(height), let a = Int(age) {
+                    let bmr = CalorieCalculator.bmr(weightKg: w, heightCm: h, gender: gender, age: a)
                     let tdee = CalorieCalculator.tdee(bmr: bmr, activityLevel: activityLevel)
                     Text("예상 하루 소모: \(Int(tdee)) kcal")
                         .font(.headline)
@@ -208,12 +218,13 @@ struct OnboardingView: View {
     }
 
     private func saveProfile() {
-        guard let w = Double(weight), let h = Double(height), let t = Double(targetWeight) else { return }
+        guard let w = Double(weight), let h = Double(height), let a = Int(age), let t = Double(targetWeight) else { return }
 
         let profile = UserProfile(
             name: name,
             weightKg: w,
             heightCm: h,
+            age: a,
             gender: gender,
             targetWeightKg: t,
             activityLevel: activityLevel
